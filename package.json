@@ -1,0 +1,28 @@
+{
+  "name": "f2l-trainer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Trener F2L (CFOP): animacja 3D wszystkich 41 przypadków z tabeli GAN i najkrótsze przygotowanie każdego układu",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:unit": "vitest run",
+    "test:e2e": "playwright test",
+    "setups": "node scripts/find-setups.js"
+  },
+  "dependencies": {
+    "@fontsource/rubik": "^5.3.0",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  }
+}

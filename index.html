@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Trener F2L (CFOP): animacja 3D wszystkich 41 przypadków z tabeli GAN, najkrótsze przygotowanie każdego układu i tryb ćwiczenia.">
+<meta name="theme-color" content="#1b58d4">
+<title>Trener F2L 3D</title>
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="wrap" id="top">
+  <div class="casebar">
+    <p class="crumb">CFOP · F2L · tabela GAN</p>
+    <nav class="nav" aria-label="Przypadki F2L">
+      <button class="nb icon" id="prevCase" type="button" aria-label="Poprzedni przypadek" title="Poprzedni przypadek (P)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.4 5 8.4 12l7 7 1.7-1.7L11.8 12l5.3-5.3z"/></svg></button>
+      <span class="caseno" id="caseNo" aria-live="polite"></span>
+      <button class="nb icon" id="nextCase" type="button" aria-label="Następny przypadek" title="Następny przypadek (N)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8.6 5 7 7-7 7-1.7-1.7 5.3-5.3-5.3-5.3z"/></svg></button>
+      <button class="nb" id="randCase" type="button" title="Losowy przypadek, najpierw spośród nieopanowanych (L)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8.6" cy="8.6" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="15.4" cy="15.4" r="1.7"/></svg>Losuj</button>
+      <button class="nb" id="toList" type="button">Wszystkie 41</button>
+      <button class="nb known" id="known" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Znam ten przypadek</button>
+    </nav>
+  </div>
+  <h1 id="title"></h1>
+  <p class="lead" id="tip"></p>
+</header>
+
+<main class="wrap">
+  <div class="stagebox">
+    <div class="stage" id="stage">
+      <canvas id="cv" role="img" aria-label="Trójwymiarowa kostka Rubika z bieżącym przypadkiem F2L. Przeciągnij, aby obrócić widok."></canvas>
+      <button class="viewbtn" id="viewBtn" type="button" title="Widok jak w tabeli (dwuklik na kostce)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg><span>Widok z tabeli</span></button>
+      <p class="hint">Przeciągnij, aby obrócić kostkę</p>
+      <button class="solvebtn" id="goSolve" type="button" hidden>Rozwiąż ten układ<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8.6 5 7 7-7 7-1.7-1.7 5.3-5.3-5.3-5.3z"/></svg></button>
+    </div>
+    <div class="readout" id="readout" aria-live="polite">
+      <p class="ro-l" id="roL"></p>
+      <p class="ro-m" id="roM"></p>
+      <p class="ro-d" id="roD"></p>
+    </div>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+  <div class="algrow" id="tl" aria-label="Ruchy algorytmu"></div>
+
+  <div class="ctrls">
+    <div class="tp">
+      <button class="ib" id="bStart" type="button" aria-label="Na początek" title="Na początek (Home)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.4v14H6zM19 5.6v12.8L9.6 12z"/></svg></button>
+      <button class="ib" id="bBack" type="button" aria-label="Krok wstecz" title="Krok wstecz (←)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.4 5 8.4 12l7 7 1.7-1.7L11.8 12l5.3-5.3z"/></svg></button>
+      <button class="ib play" id="bPlay" type="button" aria-label="Odtwórz" title="Odtwórz / pauza (spacja)"></button>
+      <button class="ib" id="bFwd" type="button" aria-label="Krok naprzód" title="Krok naprzód (→)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8.6 5 7 7-7 7-1.7-1.7 5.3-5.3-5.3-5.3z"/></svg></button>
+      <button class="ib" id="bEnd" type="button" aria-label="Na koniec" title="Na koniec (End)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.6 5H18v14h-2.4zM5 5.6v12.8l9.4-6.4z"/></svg></button>
+    </div>
+    <div class="opts">
+      <div class="seg" id="speed" role="group" aria-label="Tempo"><span class="lbl">Tempo</span><button type="button" data-s="0.5">0,5×</button><button type="button" data-s="1">1×</button><button type="button" data-s="2">2×</button></div>
+      <label class="tg"><input type="checkbox" id="optFocus" checked><span>Wyróżnij parę</span></label>
+      <label class="tg"><input type="checkbox" id="optLoop"><span>Pętla</span></label>
+      <label class="tg"><input type="checkbox" id="optQuiz"><span>Ćwicz: ukryj ruchy</span></label>
+    </div>
+  </div>
+
+  <section class="info">
+    <article class="card">
+      <h2>Jak rozpoznać</h2>
+      <div class="rec">
+        <figure><div id="thumb"></div><figcaption>Tak wygląda w tabeli</figcaption></figure>
+        <ul id="recList"></ul>
+      </div>
+      <p class="setup spoil" id="setupLine"></p>
+    </article>
+    <article class="card">
+      <h2 id="courseH">Przebieg algorytmu</h2>
+      <ol class="ph" id="phases"></ol>
+    </article>
+  </section>
+
+  <section class="cases" id="cases" aria-labelledby="casesH">
+    <div class="cases-head">
+      <div><h2 id="casesH">Wszystkie przypadki z tabeli</h2><p class="prog" id="progress"></p></div>
+      <div class="seg" id="filter" role="group" aria-label="Pokaż przypadki"><button type="button" data-f="all">Wszystkie</button><button type="button" data-f="todo">Do nauki</button><button type="button" data-f="known">Opanowane</button></div>
+    </div>
+    <div id="grid"></div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>Skróty: <kbd>spacja</kbd> start/pauza · <kbd>←</kbd> <kbd>→</kbd> krok · <kbd>Home</kbd> <kbd>End</kbd> początek/koniec · <kbd>N</kbd> <kbd>P</kbd> następny/poprzedni przypadek · <kbd>L</kbd> losuj. Kolory: biały krzyż na dole, niebieski przód, czerwona prawa ściana; ostatnia warstwa jest wyszarzona. Przygotowanie to najkrótsza możliwa sekwencja ruchów ścianami (obrót o 180° liczy się jako jeden ruch), znaleziona pełnym przeszukiwaniem; ostatnia warstwa może się przy tym pomieszać, bo w F2L nie ma znaczenia. Opanowane przypadki zapamiętuje tylko ta przeglądarka. Układy i algorytmy: <a href="https://cdn.shopify.com/s/files/1/0703/2389/6537/files/gancube-classroom-3x3cfop-2.webp?v=1740620242">tabela GAN 3×3 CFOP (F2L)</a>.</p>
+</footer>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
