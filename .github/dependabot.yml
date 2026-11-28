@@ -1,0 +1,19 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      narzedzia:
+        dependency-type: development
+    # three.js: check the look after every upgrade (colour management and light units have changed before)
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      akcje:
+        patterns: ['*']
