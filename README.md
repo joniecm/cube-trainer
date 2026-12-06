@@ -10,7 +10,7 @@ Strona po pierwszym wdrożeniu: `https://<twój-login>.github.io/f2l-trainer/`
 - **Przygotuj układ**: najkrótsza droga z ułożonych dwóch warstw do pozycji treningowej, też jako animacja.
 - **Rozpoznawanie**: miniatura jak w tabeli, położenie i orientacja narożnika oraz krawędzi, wskazówka dla grupy przypadków.
 - **Przebieg algorytmu**: co się dzieje po każdej grupie ruchów, łącznie z przypadkami, przez które algorytm przechodzi (np. 4 → 21 → 40).
-- **Odtwarzacz**: start/pauza, krok w przód i wstecz, tempo, pętla i tryb ćwiczenia z ukrytymi ruchami.
+- **Odtwarzacz**: start/pauza, krok w przód i wstecz, tempo, pętla i tryb ćwiczenia z ukrytymi ruchami rozwiązania (przygotowanie układu zostaje widoczne, żeby dało się ułożyć pozycję na kostce).
 - **Nawigacja**: adres `#przypadek-N`, losowanie, siatka wszystkich przypadków, oznaczanie opanowanych (zapisywane w `localStorage` przeglądarki).
 
 ## Uruchomienie lokalnie
