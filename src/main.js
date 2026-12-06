@@ -108,13 +108,13 @@ function renderTokens() {
   tl.innerHTML = groups.filter(Boolean).map(ix => `<span class="grp">${ix.map(i => `<button class="tk" type="button" data-i="${i}"></button>`).join('')}</span>`).join('');
 }
 function renderCourse() {
-  const rows = info(P.n).tabs[P.a].course;
-  phList.innerHTML = rows.map((r, k) => {
+  const A = info(P.n).tabs[P.a], spoil = A.kind === 'setup' ? '' : ' class="spoil"';
+  phList.innerHTML = A.course.map((r, k) => {
     let text = esc(r.text);
     if (r.link) text = text.replace(`przypadek ${r.link}`, `<button class="clink" type="button" data-n="${r.link}">przypadek ${r.link}</button>`);
     const idx = [];
     for (let i = r.from; i < r.to; i++) idx.push(i);
-    return `<li class="phase" data-k="${k}"><span class="mini">${idx.map(i => `<i data-i="${i}"></i>`).join('')}</span><button class="pbtn" type="button" data-k="${k}">Odtwórz</button><p class="spoil">${text}</p></li>`;
+    return `<li class="phase" data-k="${k}"><span class="mini">${idx.map(i => `<i data-i="${i}"></i>`).join('')}</span><button class="pbtn" type="button" data-k="${k}">Odtwórz</button><p${spoil}>${text}</p></li>`;
   }).join('');
 }
 const algHTML = a => (a.match(/\([^)]*\)\d*|\S+/g) || []).map(x => `<span class="nw">${esc(x)}</span>`).join(' ');
@@ -138,17 +138,19 @@ function markGrid() { grid.querySelectorAll('.ci').forEach(b => b.setAttribute('
 
 function updateUI() {
   const A = info(P.n).tabs[P.a], N = P.N, pre = A.kind === 'setup' ? 'Przygotowanie · ' : '';
+  // practice mode hides only the solution: the setup stays visible to build the position on a real cube
+  const hide = P.quiz && A.kind !== 'setup';
   tl.querySelectorAll('.tk').forEach(b => {
     const i = +b.dataset.i, now = i === P.animIdx;
     const next = i === P.pos && P.animIdx < 0 && !P.playing;
     b.classList.toggle('now', now);
     b.classList.toggle('done', i < P.pos && !now);
     b.classList.toggle('next', next);
-    const hid = P.quiz && i >= P.pos && !now;
+    const hid = hide && i >= P.pos && !now;
     b.textContent = hid ? '?' : P.toks[i].text;
     b.setAttribute('aria-label', `Ruch ${i + 1} z ${N}: ${hid ? 'ukryty' : P.toks[i].text}. Przejdź do stanu po tym ruchu.`);
   });
-  phList.querySelectorAll('.mini i').forEach(el => { const i = +el.dataset.i; el.textContent = P.quiz && i >= P.pos ? '?' : P.toks[i].text; });
+  phList.querySelectorAll('.mini i').forEach(el => { const i = +el.dataset.i; el.textContent = hide && i >= P.pos ? '?' : P.toks[i].text; });
   let lab, mv, ds, mode = '';
   if (P.animIdx >= 0) {
     const t = P.toks[P.animIdx], sh = P.back ? { base: t.base, q: -t.q } : t;
@@ -162,7 +164,7 @@ function updateUI() {
   } else {
     const t = P.toks[P.pos]; mode = 'is-next';
     lab = pre + `następny ruch · ${P.pos + 1} z ${N}`;
-    if (P.quiz) { mv = '?'; ds = 'Jaki to ruch? Powiedz go na głos, potem naciśnij →, aby sprawdzić.'; }
+    if (hide) { mv = '?'; ds = 'Jaki to ruch? Powiedz go na głos, potem naciśnij →, aby sprawdzić.'; }
     else { mv = t.text; ds = describe(t); }
   }
   lab = lab.charAt(0).toUpperCase() + lab.slice(1);
@@ -182,7 +184,7 @@ function updateUI() {
   document.body.classList.toggle('quiz', P.quiz);
   $('#courseH').textContent = A.kind === 'setup' ? 'Przebieg przygotowania' : 'Przebieg algorytmu';
   $('#goSolve').hidden = !(A.kind === 'setup' && P.pos >= N && P.animIdx < 0 && !P.playing);
-  const showArrow = !!view && !P.playing && P.animIdx < 0 && P.pos < N && !P.quiz;
+  const showArrow = !!view && !P.playing && P.animIdx < 0 && P.pos < N && !hide;
   const key = `${P.n}:${P.a}:${P.pos}`;
   if (view) {
     if (showArrow && key !== arrowKey) { view.setArrow(P.toks[P.pos]); arrowKey = key; }

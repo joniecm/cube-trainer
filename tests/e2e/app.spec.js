@@ -74,6 +74,32 @@ test('the setup ends exactly where the solution starts', async ({ page }) => {
   await expect(page.locator('#goSolve')).toBeHidden();
 });
 
+test('practice mode hides the solution but not the setup', async ({ page }) => {
+  await open(page, '#przypadek-19');
+  await page.locator('#optQuiz').check();
+  const moves = () => page.locator('#tl .tk').allTextContents();
+  const blurred = sel => page.locator(sel).first().evaluate(el => getComputedStyle(el).filter !== 'none');
+  expect((await moves()).every(t => t === '?')).toBe(true);
+  await expect(page.locator('#roM')).toHaveText('?');
+  expect(await blurred('#phases .phase p')).toBe(true);
+  expect(await blurred('.ci small')).toBe(true);
+  expect(await blurred('#setupLine')).toBe(false);
+
+  await page.locator('#openSetup').click();
+  await expect(page.locator('.tab[aria-selected="true"] b')).toHaveText('Przygotuj układ');
+  const setup = await page.evaluate(() => window.__f2l.P.toks.map(t => t.text));
+  expect(await moves()).toEqual(setup);
+  await expect(page.locator('#roM')).toHaveText(setup[0]);
+  await expect(page.locator('#phases .mini i').first()).toHaveText(setup[0]);
+  expect(await blurred('#phases .phase p')).toBe(false);
+  expect(await blurred('.ci small')).toBe(true);
+
+  await page.locator('#bEnd').click();
+  await page.locator('#goSolve').click();
+  expect((await moves()).every(t => t === '?')).toBe(true);
+  await expect(page.locator('#roM')).toHaveText('?');
+});
+
 test('animated playback stays in sync with the model (rotations and wide moves)', async ({ page }) => {
   await open(page);
   await page.locator('#speed button[data-s="2"]').click();
