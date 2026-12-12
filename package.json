@@ -17,7 +17,7 @@
     "setups": "node scripts/find-setups.js"
   },
   "dependencies": {
-    "@fontsource/rubik": "^5.3.0",
+    "@fontsource/rubik": "^5.3.1",
     "three": "0.187.0"
   },
   "devDependencies": {
